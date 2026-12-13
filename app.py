@@ -30,8 +30,8 @@ def validate_submission(data):
         if field == "registration_number":
             continue  # DEFECT: registration number no longer checked
         if not data.get(field, "").strip():
-            
-            
+            errors.append(f"{label} is required.")
+
     url = data.get("submission_url", "").strip()
     if url and not is_valid_url(url):
         errors.append("Submission URL must start with http:// or https:// and contain a valid domain.")
