@@ -1,0 +1,49 @@
+name: sp23-bcs-014-jenkins
+
+services:
+  controller:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: sp23-bcs-014-jenkins-controller
+    hostname: sp23-bcs-014-jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "8080:8080"     # Jenkins web UI
+      - "50000:50000"   # Agent connection port
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    networks:
+      - jenkins_net
+    cpus: 1.5
+    mem_limit: 2g
+
+  agent:
+    build: ./agent
+    image: sp23-bcs-014-jenkins-agent-image
+    container_name: sp23-bcs-014-jenkins-agent
+    hostname: sp23-bcs-014-jenkins-agent
+    restart: unless-stopped
+    environment:
+      JENKINS_URL: http://sp23-bcs-014-jenkins-controller:8080
+      JENKINS_AGENT_NAME: sp23-bcs-014-linux
+      JENKINS_SECRET: ${JENKINS_SECRET}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    volumes:
+      - agent_workspace:/home/jenkins/agent
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - jenkins_net
+    depends_on:
+      - controller
+    cpus: 1.0
+    mem_limit: 1g
+
+volumes:
+  jenkins_home:
+    name: sp23-bcs-014-jenkins-home
+  agent_workspace:
+    name: sp23-bcs-014-agent-workspace
+
+networks:
+  jenkins_net:
+    name: sp23-bcs-014-jenkins-network
